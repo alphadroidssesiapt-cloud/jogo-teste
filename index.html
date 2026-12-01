@@ -1142,7 +1142,7 @@ body[data-play-mode="pc"] #touch-controls {display:none!important;}
     for(const blk of levelData.blocks) {
       blk.bounce=Math.max(0,blk.bounce-dt*24);
       blk.rewardTimer=Math.max(0,(blk.rewardTimer||0)-dt);
-      if(!blk.hit && (hit===blk || (overlapX(blk) && ((dy>=0 && prevBottom<=blk.y+0.01 && Math.abs(player.y+player.h-blk.y)<0.02) || (dy<0 && prevTop>=blk.y+blk.h-0.01 && Math.abs(player.y-blk.y-blk.h)<0.02))))) {blk.hit=true;blk.bounce=5;AudioFX.block();blk.rewardTimer=1;blk.rewardHeart=Math.random()<0.5;if(blk.rewardHeart){lives++;}else if(currentLevelIdx!==SECRET_IDX){levelData.collectedInLevel++;totalRunSeeds++;score+=100;AudioFX.seed();const save=Storage.get();save.totalSeeds=(save.totalSeeds||0)+1;Storage.save(save);Storage.unlockAch('first_seed');if(save.totalSeeds>=50)Storage.unlockAch('protector_50');}spawnParticles(blk.x+9,blk.y,'#ffcf40',8);}
+      if(!blk.hit && (hit===blk || (overlapX(blk) && ((dy>=0 && prevBottom<=blk.y+0.01 && Math.abs(player.y+player.h-blk.y)<0.02) || (dy<0 && prevTop>=blk.y+blk.h-0.01 && Math.abs(player.y-blk.y-blk.h)<0.02))))) {blk.hit=true;blk.bounce=5;AudioFX.block();blk.rewardTimer=1;const rolledHeart=Math.random()<0.25;blk.rewardHeart=rolledHeart&&lives<5;blk.rewardSeeds=rolledHeart?20:1;if(blk.rewardHeart){lives++;}else if(rolledHeart||currentLevelIdx!==SECRET_IDX){levelData.collectedInLevel+=blk.rewardSeeds;totalRunSeeds+=blk.rewardSeeds;score+=100*blk.rewardSeeds;AudioFX.seed();const save=Storage.get();save.totalSeeds=(save.totalSeeds||0)+blk.rewardSeeds;Storage.save(save);Storage.unlockAch('first_seed');if(save.totalSeeds>=50)Storage.unlockAch('protector_50');}spawnParticles(blk.x+9,blk.y,'#ffcf40',8);}
     }
     if (player.onGround && !levelData.pits.some(p => player.x < p.x+p.w+12 && player.x+player.w > p.x-12) && Math.abs(player.y+player.h-floorAt(player.x))<3) {
       player.safeX = player.x;
@@ -1440,7 +1440,7 @@ body[data-play-mode="pc"] #touch-controls {display:none!important;}
       ctx.fillRect(blk.x, by, blk.w, blk.h);
       ctx.strokeStyle = '#2b1b0e';
       ctx.strokeRect(blk.x + 0.5, by + 0.5, blk.w - 1, blk.h - 1);
-      if(blk.rewardTimer>0){const y=blk.y-24-(1-blk.rewardTimer)*16;if(blk.rewardHeart){if(extraHeart.complete&&extraHeart.naturalWidth)ctx.drawImage(extraHeart,blk.x-4,y,26,26);}else if(currentLevelIdx!==SECRET_IDX){ctx.fillStyle='#fff3b0';ctx.font='bold 10px monospace';ctx.fillText('+1',blk.x,y);}}
+      if(blk.rewardTimer>0){const y=blk.y-24-(1-blk.rewardTimer)*16;if(blk.rewardHeart){if(extraHeart.complete&&extraHeart.naturalWidth)ctx.drawImage(extraHeart,blk.x-4,y,26,26);}else if(blk.rewardSeeds===20||currentLevelIdx!==SECRET_IDX){ctx.fillStyle='#fff3b0';ctx.font='bold 10px monospace';ctx.fillText('+'+(blk.rewardSeeds||1),blk.x,y);}}
       if (!blk.hit) {
         ctx.fillStyle = '#fff8d6';
         ctx.fillRect(blk.x + 7, by + 4, 4, 2);
